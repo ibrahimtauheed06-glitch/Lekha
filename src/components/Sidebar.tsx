@@ -1,43 +1,90 @@
-import { LayoutDashboard, List, CheckSquare, ShieldCheck, AlertTriangle, Users, BarChart2, Settings, LogOut } from "lucide-react";
-import type { Screen } from "../types";
+import { LayoutDashboard, List, CheckSquare, ShieldCheck, AlertTriangle, Users, BarChart2, Settings, LogOut, Home, PlusCircle, HandCoins, BookOpen, FileText, Search } from "lucide-react";
+import type { Screen, UserRole } from "../types";
 
-const navItems: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+// Nav definitions per role
+const memberNav: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+  { label: "Home", screen: "member-home", icon: Home },
+  { label: "Record", screen: "member-record", icon: PlusCircle },
+  { label: "Transactions", screen: "member-transactions", icon: List },
+  { label: "Loans", screen: "member-loans", icon: HandCoins },
+  { label: "Group Finances", screen: "group-finances", icon: BookOpen },
+];
+
+const treasurerNav: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { label: "Overview", screen: "dashboard", icon: LayoutDashboard },
   { label: "Transactions", screen: "transactions", icon: List },
-  { label: "Approvals", screen: "approvals", icon: CheckSquare },
-  { label: "Verification", screen: "verification", icon: ShieldCheck },
-  { label: "Disputes", screen: "disputes", icon: AlertTriangle },
+  { label: "Loans", screen: "loans", icon: HandCoins },
   { label: "Members", screen: "members", icon: Users },
-  { label: "Reports", screen: "reports", icon: BarChart2 },
-  { label: "Settings", screen: "settings", icon: Settings },
+  { label: "Approvals", screen: "approvals", icon: CheckSquare },
+  { label: "Audit", screen: "audit-history", icon: ShieldCheck },
 ];
+
+const auditorNav: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+  { label: "Audit Overview", screen: "fed-overview", icon: LayoutDashboard },
+  { label: "Financial Records", screen: "fed-transactions", icon: Search },
+  { label: "Ledger Verification", screen: "fed-verification", icon: ShieldCheck },
+  { label: "Loans", screen: "loans", icon: HandCoins },
+  { label: "Disputes", screen: "disputes", icon: AlertTriangle },
+  { label: "Reports", screen: "fed-reports", icon: FileText },
+];
+
+const roleConfig: Record<UserRole, {
+  nav: typeof memberNav;
+  label: string;
+  sublabel: string;
+  name: string;
+  roleTitle: string;
+}> = {
+  member: { nav: memberNav, label: "Member", sublabel: "Asha Mahila SHG", name: "Sunita Devi", roleTitle: "Member" },
+  treasurer: { nav: treasurerNav, label: "Treasurer", sublabel: "Asha Mahila SHG", name: "Rekha Singh", roleTitle: "Treasurer" },
+  auditor: { nav: auditorNav, label: "Auditor", sublabel: "Banapur Block Federation", name: "Rekha Singh", roleTitle: "Federation Auditor" },
+};
 
 interface SidebarProps {
   current: Screen;
+  role: UserRole;
   onNavigate: (s: Screen) => void;
   onLogout: () => void;
+  onRoleChange: (r: UserRole) => void;
 }
 
-export default function Sidebar({ current, onNavigate, onLogout }: SidebarProps) {
+export default function Sidebar({ current, role, onNavigate, onLogout, onRoleChange }: SidebarProps) {
+  const { nav, sublabel, name, roleTitle } = roleConfig[role];
+
   return (
-    <aside className="w-56 shrink-0 bg-[#111827] text-white flex flex-col h-full">
+    <aside className="w-52 shrink-0 bg-[#111827] text-white flex flex-col h-full">
       {/* Product identity */}
-      <div className="px-4 pt-5 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 bg-[#3b4fd8] rounded flex items-center justify-center shrink-0">
-            <ShieldCheck size={15} strokeWidth={2} className="text-white" />
+      <div className="px-4 pt-5 pb-3 border-b border-white/10">
+        <div className="flex items-center gap-2 mb-2">
+          <div className="w-6 h-6 bg-[#3b4fd8] rounded flex items-center justify-center shrink-0">
+            <ShieldCheck size={13} strokeWidth={2} className="text-white" />
           </div>
-          <div>
-            <div className="text-sm font-semibold leading-tight">SHG Ledger</div>
-            <div className="text-[10px] text-white/50 leading-tight">Digital Financial Records</div>
-          </div>
+          <div className="text-sm font-semibold">SHG Ledger</div>
         </div>
-        <div className="text-[11px] text-white/40 mt-1 leading-tight">Asha Mahila SHG</div>
+        <div className="text-[10px] text-white/40 leading-tight">{sublabel}</div>
+      </div>
+
+      {/* Role switcher */}
+      <div className="px-3 py-2 border-b border-white/10">
+        <div className="text-[9px] text-white/30 uppercase tracking-widest mb-1.5">View as</div>
+        <div className="flex rounded-[5px] overflow-hidden border border-white/10">
+          {(["member", "treasurer", "auditor"] as UserRole[]).map((r) => (
+            <button
+              key={r}
+              onClick={() => onRoleChange(r)}
+              className={`flex-1 py-1 text-[9px] font-medium capitalize cursor-pointer transition-colors ${
+                role === r ? "bg-white/15 text-white" : "text-white/40 hover:text-white/70 hover:bg-white/5"
+              }`}
+            >
+              {r === "auditor" ? "Auditor" : r.charAt(0).toUpperCase() + r.slice(1)}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-2 py-3 overflow-y-auto">
-        {navItems.map(({ label, screen, icon: Icon }) => {
+        {nav.map(({ label, screen, icon: Icon }) => {
           const active = current === screen;
           return (
             <button
@@ -46,29 +93,51 @@ export default function Sidebar({ current, onNavigate, onLogout }: SidebarProps)
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[5px] text-sm mb-0.5 cursor-pointer transition-colors text-left
                 ${active
                   ? "bg-white/10 text-white font-medium"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
+                  : "text-white/55 hover:text-white hover:bg-white/5"
                 }`}
             >
-              <Icon size={15} strokeWidth={1.75} />
+              <Icon size={14} strokeWidth={1.75} />
               {label}
             </button>
           );
         })}
+
+        {/* Secondary items for treasurer */}
+        {role === "treasurer" && (
+          <>
+            <div className="my-2 border-t border-white/10" />
+            {[
+              { label: "Verification", screen: "verification" as Screen, icon: ShieldCheck },
+              { label: "Disputes", screen: "disputes" as Screen, icon: AlertTriangle },
+              { label: "Reports", screen: "reports" as Screen, icon: BarChart2 },
+              { label: "Settings", screen: "settings" as Screen, icon: Settings },
+            ].map(({ label, screen, icon: Icon }) => (
+              <button
+                key={screen}
+                onClick={() => onNavigate(screen)}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[5px] text-sm mb-0.5 cursor-pointer transition-colors text-left
+                  ${current === screen
+                    ? "bg-white/10 text-white font-medium"
+                    : "text-white/40 hover:text-white/60 hover:bg-white/5"
+                  }`}
+              >
+                <Icon size={14} strokeWidth={1.75} />
+                {label}
+              </button>
+            ))}
+          </>
+        )}
       </nav>
 
       {/* User info */}
       <div className="px-4 py-3 border-t border-white/10">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-medium text-white/80">Rekha Singh</div>
-            <div className="text-[10px] text-white/40">Auditor</div>
+            <div className="text-xs font-medium text-white/80">{name}</div>
+            <div className="text-[10px] text-white/40">{roleTitle}</div>
           </div>
-          <button
-            onClick={onLogout}
-            className="text-white/40 hover:text-white/70 transition-colors cursor-pointer"
-            title="Sign out"
-          >
-            <LogOut size={14} />
+          <button onClick={onLogout} className="text-white/35 hover:text-white/65 transition-colors cursor-pointer" title="Sign out">
+            <LogOut size={13} />
           </button>
         </div>
       </div>

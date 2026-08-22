@@ -1,4 +1,4 @@
-import type { Transaction, Member, AuditEvent } from "./types";
+import type { Transaction, Member, AuditEvent, Loan } from "./types";
 
 export const transactions: Transaction[] = [
   {
@@ -97,6 +97,79 @@ export const members: Member[] = [
   { id: "M-07", name: "Savita Yadav", role: "Member", status: "Active", transactions: 14, approvals: 0, lastActivity: "22 Aug 2026" },
   { id: "M-08", name: "Geeta Mishra", role: "Member", status: "Active", transactions: 18, approvals: 0, lastActivity: "18 Aug 2026" },
   { id: "M-18", name: "Lakshmi Nair", role: "Member", status: "Active", transactions: 11, approvals: 0, lastActivity: "22 Aug 2026" },
+];
+
+export const loans: Loan[] = [
+  {
+    id: "LN-0031",
+    member: "Sunita Devi",
+    principal: 10000,
+    repaid: 4000,
+    termsMonths: 10,
+    startDate: "01 May 2026",
+    status: "Active",
+    notes: "Business — provisions shop",
+    repayments: [
+      { date: "22 Aug 2026", amount: 1000 },
+      { date: "15 Aug 2026", amount: 1000 },
+      { date: "08 Aug 2026", amount: 1000 },
+      { date: "01 Aug 2026", amount: 1000 },
+    ],
+  },
+  {
+    id: "LN-0028",
+    member: "Anita Sharma",
+    principal: 5000,
+    repaid: 5000,
+    termsMonths: 5,
+    startDate: "01 Mar 2026",
+    status: "Cleared",
+    repayments: [
+      { date: "01 Jul 2026", amount: 1000 },
+      { date: "01 Jun 2026", amount: 1000 },
+      { date: "01 May 2026", amount: 1000 },
+      { date: "01 Apr 2026", amount: 1000 },
+      { date: "01 Mar 2026", amount: 1000 },
+    ],
+  },
+  {
+    id: "LN-0033",
+    member: "Meera Patel",
+    principal: 15000,
+    repaid: 5000,
+    termsMonths: 12,
+    startDate: "20 Aug 2026",
+    status: "Active",
+    notes: "Business expansion",
+    repayments: [
+      { date: "20 Aug 2026", amount: 5000 },
+    ],
+  },
+  {
+    id: "LN-0034",
+    member: "Savita Yadav",
+    principal: 10000,
+    repaid: 0,
+    termsMonths: 10,
+    startDate: "22 Aug 2026",
+    status: "Active",
+    notes: "Emergency medical",
+    repayments: [],
+  },
+  {
+    id: "LN-0029",
+    member: "Geeta Mishra",
+    principal: 8000,
+    repaid: 3000,
+    termsMonths: 8,
+    startDate: "14 Jul 2026",
+    status: "Active",
+    repayments: [
+      { date: "14 Aug 2026", amount: 1000 },
+      { date: "14 Jul 2026", amount: 1000 },
+      { date: "01 Aug 2026", amount: 1000 },
+    ],
+  },
 ];
 
 export const auditEvents: AuditEvent[] = [

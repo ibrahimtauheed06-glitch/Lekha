@@ -1,16 +1,33 @@
 export type Screen =
   | "login"
+  // Member screens
+  | "member-home"
+  | "member-record"
+  | "member-transactions"
+  | "member-loans"
+  | "group-finances"
+  // Treasurer screens
   | "dashboard"
   | "transactions"
   | "create-transaction"
   | "transaction-details"
   | "approvals"
+  | "loans"
+  | "loan-details"
+  | "loan-create"
   | "verification"
   | "disputes"
   | "members"
   | "reports"
   | "settings"
-  | "audit-history";
+  | "audit-history"
+  // Federation Auditor screens
+  | "fed-overview"
+  | "fed-transactions"
+  | "fed-verification"
+  | "fed-reports";
+
+export type UserRole = "member" | "treasurer" | "auditor";
 
 export type TransactionType = "Contribution" | "Loan" | "Repayment" | "Expense" | "Withdrawal" | "Other";
 export type TransactionStatus = "Completed" | "Pending" | "Rejected" | "Under Review";
@@ -49,4 +66,21 @@ export interface AuditEvent {
   timestamp: string;
   type: "created" | "approval" | "verified" | "modified" | "dispute" | "resolved";
   txId?: string;
+}
+
+export interface Loan {
+  id: string;
+  member: string;
+  principal: number;
+  repaid: number;
+  termsMonths: number;
+  startDate: string;
+  status: "Active" | "Cleared" | "Overdue";
+  notes?: string;
+  repayments: LoanRepayment[];
+}
+
+export interface LoanRepayment {
+  date: string;
+  amount: number;
 }
