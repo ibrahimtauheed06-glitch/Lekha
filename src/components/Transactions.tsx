@@ -1,8 +1,28 @@
 import { useState } from "react";
-import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { Badge, StatusDot, Button, PageShell, Input, Select } from "./ui";
+import type { BadgeVariant } from "./ui";
 import { useData } from "../DataContext";
 import type { Screen } from "../types";
+
+function reviewFlag(tx: any): string | null {
+  if (tx.amount >= 20000) return "Large transaction";
+  if (tx.approvalCount < tx.requiredApprovals && tx.status !== "Rejected") return "Missing approval";
+  if (tx.verification === "Failed") return "Integrity check failed";
+  return null;
+}
+
+// Maps a transaction's fields to the 7-state lifecycle model
+function txState(tx: any): { label: string; variant: BadgeVariant; sub: string } {
+  if (tx.verification === "Failed") return { label: "Integrity Compromised", variant: "integrity", sub: "Hash mismatch" };
+  if (tx.status === "Rejected") return { label: "Rejected", variant: "rejected", sub: "Approval denied" };
+  if (tx.disputeStatus === "Under Review") return { label: "Under Review", variant: "review", sub: "Auditor reviewing" };
+  if (tx.disputeStatus === "Disputed") return { label: "Disputed", variant: "disputed", sub: "Member reported problem" };
+  if (tx.disputeStatus === "Resolved") return { label: "Resolved", variant: "resolved", sub: "Dispute resolved" };
+  if (tx.verification === "Verified") return { label: "Verified", variant: "verified", sub: "Ledger verified" };
+  if (tx.approvalCount >= tx.requiredApprovals) return { label: "Pending Verification", variant: "pending", sub: "Waiting for ledger check" };
+  return { label: "Recorded", variant: "recorded", sub: "Saved to ledger" };
+}
 
 interface TransactionsProps {
   onNavigate: (s: Screen) => void;
@@ -71,29 +91,43 @@ export default function Transactions({ onNavigate }: TransactionsProps) {
                   <th className="text-right">Amount</th>
                   <th>Approval</th>
                   <th>Integrity</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((tx: any) => (
-                  <tr key={tx.id} className="cursor-pointer" onClick={() => onNavigate("transaction-details")}>
-                    <td><code className="mono text-[#3b4fd8]">{tx.id}</code></td>
-                    <td className="text-[#6b7280] whitespace-nowrap">{tx.date}</td>
-                    <td className="whitespace-nowrap">{tx.member}</td>
-                    <td className="text-[#6b7280] whitespace-nowrap">{tx.type}</td>
-                    <td className="max-w-[180px] truncate text-[#374151]">{tx.description}</td>
-                    <td className="text-right font-medium tabular-nums whitespace-nowrap">₹{Number(tx.amount).toLocaleString("en-IN")}</td>
-                    <td className="whitespace-nowrap">
-                      <span className="text-xs text-[#6b7280]">{tx.approvalCount}/{tx.requiredApprovals}</span>
-                      {tx.approvalCount >= tx.requiredApprovals && <span className="ml-1 text-xs text-green-600">Approved</span>}
-                    </td>
-                    <td>
-                      <Badge variant={tx.verification === "Verified" ? "verified" : tx.verification === "Pending" ? "pending" : "failed"}>
-                        <StatusDot variant={tx.verification === "Verified" ? "verified" : tx.verification === "Pending" ? "pending" : "failed"} />
-                        {tx.verification}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map((tx: any) => {
+                  const flag = reviewFlag(tx);
+                  return (
+                    <tr key={tx.id} className="cursor-pointer" onClick={() => onNavigate("transaction-details")}>
+                      <td><code className="mono text-[#3b4fd8]">{tx.id}</code></td>
+                      <td className="text-[#6b7280] whitespace-nowrap">{tx.date}</td>
+                      <td className="whitespace-nowrap">{tx.member}</td>
+                      <td className="text-[#6b7280] whitespace-nowrap">{tx.type}</td>
+                      <td className="max-w-[180px] truncate text-[#374151]">{tx.description}</td>
+                      <td className="text-right font-medium tabular-nums whitespace-nowrap">₹{Number(tx.amount).toLocaleString("en-IN")}</td>
+                      <td className="whitespace-nowrap">
+                        <span className="text-xs text-[#6b7280]">{tx.approvalCount}/{tx.requiredApprovals}</span>
+                        {tx.approvalCount >= tx.requiredApprovals && <span className="ml-1 text-xs text-green-600">✓</span>}
+                      </td>
+                      <td className="whitespace-nowrap">
+                        {(() => { const s = txState(tx); return (
+                          <Badge variant={s.variant}>
+                            <StatusDot variant={s.variant} />
+                            {s.label}
+                          </Badge>
+                        ); })()}
+                      </td>
+                      <td>
+                        {flag && (
+                          <span title={flag} className="inline-flex items-center gap-1 text-[10px] text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded whitespace-nowrap">
+                            <Flag size={10} strokeWidth={2} />
+                            Review
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
                 {filtered.length === 0 && (
                   <tr><td colSpan={8} className="text-center text-[#9ca3af] py-8">No transactions match the current filters.</td></tr>
                 )}

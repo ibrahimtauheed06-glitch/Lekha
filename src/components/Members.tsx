@@ -21,7 +21,7 @@ export default function Members() {
       <div className="flex items-center justify-between mb-5">
         <div>
           <h1 className="text-lg font-semibold text-[#111827]">Members</h1>
-          <p className="text-xs text-[#6b7280] mt-0.5">Asha Mahila SHG &mdash; {members.length} registered members</p>
+          <p className="text-xs text-[#6b7280] mt-0.5">Maa Durga SHG &mdash; {members.length} registered members</p>
         </div>
         <Button><UserPlus size={13} /> Add member</Button>
       </div>

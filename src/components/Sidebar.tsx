@@ -1,13 +1,15 @@
-import { LayoutDashboard, List, CheckSquare, ShieldCheck, AlertTriangle, Users, BarChart2, Settings, LogOut, Home, PlusCircle, HandCoins, BookOpen, FileText, Search } from "lucide-react";
+import { LayoutDashboard, List, CheckSquare, ShieldCheck, AlertTriangle, Users, BarChart2, Settings, LogOut, Home, PlusCircle, HandCoins, BookOpen, FileText, Search, Scale, CalendarDays, AlertOctagon, Activity, Wifi, CreditCard, Banknote, ScanLine } from "lucide-react";
 import type { Screen, UserRole } from "../types";
 
 // Nav definitions per role
 const memberNav: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { label: "Home", screen: "member-home", icon: Home },
   { label: "Record", screen: "member-record", icon: PlusCircle },
+  { label: "My Summary", screen: "member-summary", icon: BarChart2 },
   { label: "Transactions", screen: "member-transactions", icon: List },
   { label: "Loans", screen: "member-loans", icon: HandCoins },
   { label: "Group Finances", screen: "group-finances", icon: BookOpen },
+  { label: "Passbook", screen: "nfc-passbook", icon: CreditCard },
 ];
 
 const treasurerNav: { label: string; screen: Screen; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
@@ -25,6 +27,8 @@ const auditorNav: { label: string; screen: Screen; icon: React.ComponentType<{ s
   { label: "Ledger Verification", screen: "fed-verification", icon: ShieldCheck },
   { label: "Loans", screen: "loans", icon: HandCoins },
   { label: "Disputes", screen: "disputes", icon: AlertTriangle },
+  { label: "Risk Review", screen: "risk-review", icon: AlertOctagon },
+  { label: "Panchasutra", screen: "panchasutra", icon: Activity },
   { label: "Reports", screen: "fed-reports", icon: FileText },
 ];
 
@@ -35,9 +39,9 @@ const roleConfig: Record<UserRole, {
   name: string;
   roleTitle: string;
 }> = {
-  member: { nav: memberNav, label: "Member", sublabel: "Asha Mahila SHG", name: "Sunita Devi", roleTitle: "Member" },
-  treasurer: { nav: treasurerNav, label: "Treasurer", sublabel: "Asha Mahila SHG", name: "Rekha Singh", roleTitle: "Treasurer" },
-  auditor: { nav: auditorNav, label: "Auditor", sublabel: "Banapur Block Federation", name: "Rekha Singh", roleTitle: "Federation Auditor" },
+  member: { nav: memberNav, label: "Member", sublabel: "Maa Durga SHG", name: "Sunita Devi", roleTitle: "Member" },
+  treasurer: { nav: treasurerNav, label: "Treasurer", sublabel: "Maa Durga SHG", name: "Rekha Singh", roleTitle: "Treasurer" },
+  auditor: { nav: auditorNav, label: "Auditor", sublabel: "Banapur Block Federation", name: "Priya Sharma", roleTitle: "Federation Auditor" },
 };
 
 interface SidebarProps {
@@ -107,8 +111,13 @@ export default function Sidebar({ current, role, onNavigate, onLogout, onRoleCha
           <>
             <div className="my-2 border-t border-white/10" />
             {[
+              { label: "Meeting", screen: "meeting" as Screen, icon: CalendarDays },
+              { label: "Paper Import", screen: "paper-import" as Screen, icon: ScanLine },
+              { label: "Cash Check", screen: "cash-reconciliation" as Screen, icon: Scale },
+              { label: "Bank / Cash", screen: "bank-position" as Screen, icon: Banknote },
               { label: "Verification", screen: "verification" as Screen, icon: ShieldCheck },
               { label: "Disputes", screen: "disputes" as Screen, icon: AlertTriangle },
+              { label: "Timeline", screen: "financial-timeline" as Screen, icon: List },
               { label: "Reports", screen: "reports" as Screen, icon: BarChart2 },
               { label: "Settings", screen: "settings" as Screen, icon: Settings },
             ].map(({ label, screen, icon: Icon }) => (
@@ -131,7 +140,7 @@ export default function Sidebar({ current, role, onNavigate, onLogout, onRoleCha
 
       {/* User info */}
       <div className="px-4 py-3 border-t border-white/10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-2">
           <div>
             <div className="text-xs font-medium text-white/80">{name}</div>
             <div className="text-[10px] text-white/40">{roleTitle}</div>
@@ -140,6 +149,12 @@ export default function Sidebar({ current, role, onNavigate, onLogout, onRoleCha
             <LogOut size={13} />
           </button>
         </div>
+        <button
+          onClick={() => onNavigate("demo-data" as Screen)}
+          className="text-[9px] text-white/20 hover:text-white/45 transition-colors cursor-pointer w-full text-left"
+        >
+          PS-18 V2 · Demo reference
+        </button>
       </div>
     </aside>
   );

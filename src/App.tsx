@@ -19,6 +19,18 @@ import Loans from "./components/Loans";
 import LoanCreate from "./components/LoanCreate";
 import FederationAudit from "./components/FederationAudit";
 import GroupFinances from "./components/GroupFinances";
+import CashReconciliation from "./components/CashReconciliation";
+import FinancialTimeline from "./components/FinancialTimeline";
+import MemberSummary from "./components/MemberSummary";
+import MeetingSession from "./components/MeetingSession";
+import PaperImport from "./components/PaperImport";
+import RiskReview from "./components/RiskReview";
+import PanchasutreHealth from "./components/PanchasutreHealth";
+import OfflineSync from "./components/OfflineSync";
+import NfcPassbook from "./components/NfcPassbook";
+import BankPosition from "./components/BankPosition";
+import ThermalReceipt from "./components/ThermalReceipt";
+import DemoData from "./components/DemoData";
 
 const roleDefaultScreen: Record<UserRole, Screen> = {
   member: "member-home",
@@ -52,7 +64,8 @@ export default function App() {
       case "member-record": return <VoiceEntry onNavigate={nav} />;
       case "member-transactions": return <Transactions onNavigate={nav} />;
       case "member-loans": return <Loans onNavigate={nav} />;
-      case "group-finances": return <GroupFinances />;
+      case "member-summary": return <MemberSummary />;
+      case "group-finances": return <GroupFinances onNavigate={nav} />;
 
       // Treasurer screens
       case "dashboard": return <Dashboard onNavigate={nav} />;
@@ -68,6 +81,27 @@ export default function App() {
       case "reports": return <Reports />;
       case "settings": return <Settings />;
       case "audit-history": return <AuditHistory />;
+
+      // New feature screens
+      case "cash-reconciliation": return <CashReconciliation onNavigate={nav} />;
+      case "meeting": return <MeetingSession onNavigate={nav} />;
+      case "risk-review": return <RiskReview onNavigate={nav} />;
+      case "panchasutra": return <PanchasutreHealth />;
+      case "sync-center": return <OfflineSync />;
+      case "thermal-receipt": return <ThermalReceipt />;
+      case "nfc-passbook": return <NfcPassbook />;
+      case "bank-position": return <BankPosition />;
+      case "paper-import": return <PaperImport />;
+      case "demo-data": return <DemoData />;
+      case "financial-timeline": return (
+        <div className="p-6 max-w-3xl">
+          <div className="mb-5">
+            <h1 className="text-lg font-semibold text-[#111827]">Financial Timeline</h1>
+            <p className="text-xs text-[#6b7280] mt-0.5">Chronological record of all group financial activity</p>
+          </div>
+          <FinancialTimeline onNavigate={nav} />
+        </div>
+      );
 
       // Federation Auditor screens
       case "fed-overview": return <FederationAudit screen="fed-overview" onNavigate={nav} />;
@@ -91,7 +125,7 @@ export default function App() {
               </div>
               <div className="text-xs font-semibold">Ledger</div>
             </div>
-            <div className="text-[9px] text-white/35">Asha Mahila SHG</div>
+            <div className="text-[9px] text-white/35">Maa Durga SHG</div>
           </div>
           <div className="px-2 py-2 border-b border-white/10">
             <div className="text-[8px] text-white/25 uppercase tracking-widest mb-1">View as</div>
@@ -113,9 +147,12 @@ export default function App() {
             {[
               { label: "Home", screen: "member-home" as Screen },
               { label: "Record", screen: "member-record" as Screen },
+              { label: "My Summary", screen: "member-summary" as Screen },
               { label: "Transactions", screen: "member-transactions" as Screen },
               { label: "Loans", screen: "member-loans" as Screen },
               { label: "Group Finances", screen: "group-finances" as Screen },
+              { label: "Passbook", screen: "nfc-passbook" as Screen },
+              { label: "Sync", screen: "sync-center" as Screen },
             ].map(({ label, screen: s }) => (
               <button
                 key={s}

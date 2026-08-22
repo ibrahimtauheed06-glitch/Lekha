@@ -309,7 +309,7 @@ export default function FederationAudit({ screen, onNavigate }: FederationAuditP
               <h2 className="text-base font-semibold text-[#111827] mt-1">Maa Durga Self-Help Group</h2>
               <div className="text-xs text-[#6b7280] mt-1">Block: Banapur &middot; District: Varanasi &middot; Uttar Pradesh</div>
               <div className="text-xs text-[#6b7280] mt-0.5">Reporting period: 1 January 2026 – 22 August 2026</div>
-              <div className="text-xs text-[#6b7280] mt-0.5">Auditor: Rekha Singh &middot; Generated: 22 Aug 2026</div>
+              <div className="text-xs text-[#6b7280] mt-0.5">Auditor: Priya Sharma &middot; Generated: 22 Aug 2026</div>
             </div>
 
             {/* Financial summary */}
@@ -365,7 +365,7 @@ export default function FederationAudit({ screen, onNavigate }: FederationAuditP
                 No integrity violations were detected in the reporting period.
               </p>
               <div className="mt-3 text-xs text-[#374151]">
-                Auditor signature: <span className="font-medium">Rekha Singh</span> &middot; <code className="mono">22-08-2026</code>
+                Auditor signature: <span className="font-medium">Priya Sharma</span> &middot; <code className="mono">22-08-2026</code>
               </div>
             </div>
           </div>

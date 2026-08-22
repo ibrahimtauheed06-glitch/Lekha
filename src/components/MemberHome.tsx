@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Mic, MicOff, CheckCircle2, PlusCircle, RefreshCw, MoreHorizontal, ChevronRight, X } from "lucide-react";
-import { Badge, Button } from "./ui";
+import { Mic, MicOff, CheckCircle2, PlusCircle, RefreshCw, MoreHorizontal, ChevronRight } from "lucide-react";
+import { Badge } from "./ui";
+import { useData } from "../DataContext";
 import type { Screen } from "../types";
 
 interface MemberHomeProps {
@@ -13,6 +14,12 @@ type VoiceState = "idle" | "listening" | "parsed" | "confirmed";
 export default function MemberHome({ onNavigate }: MemberHomeProps) {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [voiceText, setVoiceText] = useState("");
+  const { stats, transactions } = useData();
+  const balance = stats?.balance ?? 87700;
+  const myTxns = transactions
+    .filter((tx: any) => tx.member === "Sunita Devi")
+    .slice(0, 3);
+  const goalAmount = 100000;
 
   const simulateVoice = () => {
     setVoiceState("listening");
@@ -36,7 +43,7 @@ export default function MemberHome({ onNavigate }: MemberHomeProps) {
       <div className="bg-white border-b border-[#e5e7eb] px-4 pt-5 pb-4">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="text-[11px] text-[#9ca3af] uppercase tracking-wider">Asha Mahila SHG</div>
+            <div className="text-[11px] text-[#9ca3af] uppercase tracking-wider">Maa Durga SHG</div>
             <h1 className="text-base font-semibold text-[#111827] mt-0.5">Welcome, Sunita</h1>
           </div>
           <Badge variant="verified">Member</Badge>
@@ -179,21 +186,46 @@ export default function MemberHome({ onNavigate }: MemberHomeProps) {
             </button>
           </div>
           <div className="divide-y divide-[#f3f4f6]">
-            {[
-              { date: "22 Aug", desc: "Loan repayment", amount: "₹5,000", type: "out" },
-              { date: "22 Aug", desc: "Monthly contribution", amount: "₹2,000", type: "out" },
-              { date: "01 Aug", desc: "Loan received", amount: "₹10,000", type: "in" },
-            ].map((tx, i) => (
-              <div key={i} className="flex items-center justify-between px-4 py-2.5">
-                <div>
-                  <div className="text-sm text-[#111827]">{tx.desc}</div>
-                  <div className="text-xs text-[#9ca3af]">{tx.date}</div>
+            {(myTxns.length > 0 ? myTxns : [
+              { date: "22 Aug", description: "Loan repayment", amount: 5000, type: "Repayment" },
+              { date: "22 Aug", description: "Monthly contribution", amount: 2000, type: "Contribution" },
+              { date: "01 Aug", description: "Loan received", amount: 10000, type: "Loan" },
+            ]).map((tx: any, i: number) => {
+              const isIn = tx.type === "Loan";
+              return (
+                <div key={i} className="flex items-center justify-between px-4 py-2.5">
+                  <div>
+                    <div className="text-sm text-[#111827]">{tx.description}</div>
+                    <div className="text-xs text-[#9ca3af]">{tx.date?.slice(0, 6) ?? tx.date}</div>
+                  </div>
+                  <span className={`text-sm font-medium tabular-nums ${isIn ? "text-green-600" : "text-[#111827]"}`}>
+                    {isIn ? "+" : ""}₹{Number(tx.amount).toLocaleString("en-IN")}
+                  </span>
                 </div>
-                <span className={`text-sm font-medium tabular-nums ${tx.type === "in" ? "text-green-600" : "text-[#111827]"}`}>
-                  {tx.type === "in" ? "+" : ""}{tx.amount}
-                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Group savings progress */}
+        <div className="bg-white border border-[#e5e7eb] rounded-[8px] mb-5">
+          <div className="px-4 py-2.5 border-b border-[#f3f4f6]">
+            <span className="text-xs font-semibold text-[#374151]">Group Savings</span>
+          </div>
+          <div className="px-4 py-3">
+            <div className="flex items-end justify-between mb-2">
+              <div>
+                <div className="text-xl font-semibold text-[#111827] tabular-nums">₹{balance.toLocaleString("en-IN")}</div>
+                <div className="text-xs text-[#9ca3af]">Goal: ₹{goalAmount.toLocaleString("en-IN")}</div>
               </div>
-            ))}
+              <div className="text-xs text-[#6b7280] text-right">
+                ₹{(goalAmount - balance).toLocaleString("en-IN")} remaining
+              </div>
+            </div>
+            <div className="w-full bg-[#f3f4f6] rounded-full h-2">
+              <div className="bg-[#3b4fd8] h-2 rounded-full" style={{ width: `${(balance / goalAmount) * 100}%` }} />
+            </div>
+            <div className="text-[10px] text-[#9ca3af] mt-1">{Math.round((balance / goalAmount) * 100)}% of goal reached</div>
           </div>
         </div>
 

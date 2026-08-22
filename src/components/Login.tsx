@@ -64,7 +64,7 @@ export default function Login({ onLogin }: LoginProps) {
 
         {/* Group info */}
         <div className="mt-3 text-center">
-          <p className="text-xs text-[#9ca3af]">Asha Mahila Self-Help Group &middot; Varanasi, UP</p>
+          <p className="text-xs text-[#9ca3af]">Maa Durga Self-Help Group &middot; Varanasi, UP</p>
         </div>
       </div>
     </div>

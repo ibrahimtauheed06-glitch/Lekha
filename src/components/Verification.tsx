@@ -59,7 +59,7 @@ export default function Verification({ onNavigate }: VerificationProps) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-sm font-medium text-[#111827]">Ledger integrity check</div>
-            <div className="text-xs text-[#6b7280] mt-0.5">247 total transactions &mdash; Asha Mahila SHG</div>
+            <div className="text-xs text-[#6b7280] mt-0.5">247 total transactions &mdash; Maa Durga SHG</div>
           </div>
           <Button
             onClick={runVerification}

@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Plus, ChevronRight, ChevronLeft } from "lucide-react";
-import { Badge, Button, StatTile, PageShell, Divider } from "./ui";
+import { Plus, ChevronRight, ChevronLeft, AlertTriangle } from "lucide-react";
+import { Badge, Button, StatTile, PageShell } from "./ui";
+import type { BadgeVariant } from "./ui";
+import { NoteRow, CurrencyViewToggle } from "./CurrencyNotes";
 import { useData } from "../DataContext";
 import type { Screen } from "../types";
 
@@ -14,7 +16,16 @@ export default function Loans({ onNavigate }: LoansProps) {
   const [repayAmt, setRepayAmt] = useState("");
   const [repaying, setRepaying] = useState(false);
 
-  const active = loans.filter((l: any) => l.status === "Active");
+  const active = loans.filter((l: any) => l.status === "Active" || l.status === "Overdue");
+
+  function loanState(loan: any): { label: string; variant: BadgeVariant } {
+    const outstanding = loan.principal - loan.repaid;
+    if (loan.status === "Overdue") return { label: "Overdue", variant: "overdue" };
+    if (loan.status === "Disputed") return { label: "Disputed", variant: "disputed" };
+    if (outstanding <= 0) return { label: "Closed", variant: "verified" };
+    if (loan.repaid === 0) return { label: "Active", variant: "pending" };
+    return { label: "Partially Repaid", variant: "partial" };
+  }
   const totalOutstanding = active.reduce((s: number, l: any) => s + (l.principal - l.repaid), 0);
   const repaidThisMonth = loans.reduce((s: number, l: any) => s + (l.repayments ?? []).filter((r: any) => r.date?.includes("Aug 2026")).reduce((a: number, r: any) => a + r.amount, 0), 0);
 
@@ -22,10 +33,14 @@ export default function Loans({ onNavigate }: LoansProps) {
     if (!selected || !repayAmt) return;
     setRepaying(true);
     await addRepayment(selected.id, Number(repayAmt));
-    // Refresh selected from updated loans
+    const amt = Number(repayAmt);
+    setSelected((prev: any) => ({
+      ...prev,
+      repaid: prev.repaid + amt,
+      repayments: [...(prev.repayments ?? []), { date: "22 Aug 2026", amount: amt }],
+    }));
     setRepayAmt("");
     setRepaying(false);
-    setSelected(null);
   };
 
   if (selected) {
@@ -44,7 +59,7 @@ export default function Loans({ onNavigate }: LoansProps) {
                   <div className="text-xs text-[#6b7280] mb-0.5"><code className="mono">{selected.id}</code></div>
                   <div className="text-xl font-semibold text-[#111827]">{selected.member}</div>
                 </div>
-                <Badge variant={selected.status === "Active" ? "pending" : selected.status === "Cleared" ? "verified" : "failed"}>{selected.status}</Badge>
+                {(() => { const s = loanState(selected); return <Badge variant={s.variant}>{s.label}</Badge>; })()}
               </div>
               <div className="grid grid-cols-3 gap-3 mb-3">
                 <div>
@@ -57,9 +72,26 @@ export default function Loans({ onNavigate }: LoansProps) {
                 </div>
                 <div>
                   <div className="text-xs text-[#6b7280]">Outstanding</div>
-                  <div className="text-base font-semibold">₹{outstanding.toLocaleString("en-IN")}</div>
+                  <div className="text-xl font-bold text-[#111827]">₹{outstanding.toLocaleString("en-IN")}</div>
                 </div>
               </div>
+              {/* Overdue warning */}
+              {selected.status === "Overdue" && (
+                <div className="bg-orange-50 border border-orange-200 rounded-[6px] px-3 py-2 flex items-center gap-2 mb-3">
+                  <AlertTriangle size={13} className="text-orange-600 shrink-0" strokeWidth={1.75} />
+                  <span className="text-xs text-orange-700 font-medium">Repayment overdue — please contact the member</span>
+                </div>
+              )}
+              {/* Next repayment */}
+              {selected.status === "Active" && (
+                <div className="bg-[#f9fafb] border border-[#e5e7eb] rounded px-3 py-2 flex items-center justify-between mb-1">
+                  <div>
+                    <div className="text-xs text-[#6b7280]">Next repayment</div>
+                    <div className="text-sm font-semibold text-[#111827]">₹{Math.round(selected.principal / selected.termsMonths).toLocaleString("en-IN")}</div>
+                  </div>
+                  <div className="text-xs text-[#9ca3af]">28 August 2026</div>
+                </div>
+              )}
               <div className="w-full bg-[#f3f4f6] rounded-full h-2">
                 <div className="bg-green-500 h-2 rounded-full" style={{ width: `${pct}%` }} />
               </div>
@@ -76,9 +108,12 @@ export default function Loans({ onNavigate }: LoansProps) {
               ) : (
                 <div className="divide-y divide-[#f9fafb]">
                   {(selected.repayments ?? []).map((r: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between px-4 py-2.5">
-                      <span className="text-sm text-[#374151]">{r.date}</span>
-                      <span className="text-sm font-medium text-green-600 tabular-nums">₹{r.amount.toLocaleString("en-IN")}</span>
+                    <div key={i} className="px-4 py-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs text-[#6b7280]">{r.date}</span>
+                        <span className="text-sm font-medium text-green-600 tabular-nums">₹{r.amount.toLocaleString("en-IN")}</span>
+                      </div>
+                      <NoteRow amount={r.amount} showToggle />
                     </div>
                   ))}
                 </div>
@@ -176,7 +211,7 @@ export default function Loans({ onNavigate }: LoansProps) {
                     <td className="text-[#6b7280]">{loan.termsMonths}m</td>
                     <td className="text-[#6b7280] whitespace-nowrap">{loan.startDate}</td>
                     <td>
-                      <Badge variant={loan.status === "Active" ? "pending" : loan.status === "Cleared" ? "verified" : "failed"}>{loan.status}</Badge>
+                      {(() => { const s = loanState(loan); return <Badge variant={s.variant}>{s.label}</Badge>; })()}
                     </td>
                     <td className="text-[#9ca3af]"><ChevronRight size={14} /></td>
                   </tr>

@@ -1,6 +1,7 @@
 import { Plus, ArrowRight, RotateCcw } from "lucide-react";
 import { StatTile, Badge, StatusDot, Button, PageShell } from "./ui";
 import { useData } from "../DataContext";
+import FinancialTimeline from "./FinancialTimeline";
 import type { Screen } from "../types";
 
 interface DashboardProps {
@@ -16,7 +17,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-lg font-semibold text-[#111827]">Overview</h1>
-          <p className="text-xs text-[#6b7280] mt-0.5">Asha Mahila SHG &mdash; 22 August 2026</p>
+          <p className="text-xs text-[#6b7280] mt-0.5">Maa Durga SHG &mdash; 22 August 2026</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={refresh} className="text-[#9ca3af] hover:text-[#374151] cursor-pointer" title="Refresh">
@@ -98,6 +99,11 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             </table>
           )}
         </div>
+      </div>
+
+      {/* Financial timeline */}
+      <div className="mb-4">
+        <FinancialTimeline onNavigate={onNavigate} limit={5} />
       </div>
 
       {/* Quick alerts */}

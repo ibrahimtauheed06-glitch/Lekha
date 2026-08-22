@@ -25,7 +25,21 @@ export type Screen =
   | "fed-overview"
   | "fed-transactions"
   | "fed-verification"
-  | "fed-reports";
+  | "fed-reports"
+  // New feature screens
+  | "cash-reconciliation"
+  | "financial-timeline"
+  | "member-summary"
+  // v2 screens
+  | "meeting"
+  | "risk-review"
+  | "panchasutra"
+  | "sync-center"
+  | "thermal-receipt"
+  | "nfc-passbook"
+  | "bank-position"
+  | "paper-import"
+  | "demo-data";
 
 export type UserRole = "member" | "treasurer" | "auditor";
 

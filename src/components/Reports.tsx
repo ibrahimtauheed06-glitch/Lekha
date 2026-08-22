@@ -26,7 +26,7 @@ export default function Reports() {
     <PageShell>
       <div className="mb-5">
         <h1 className="text-lg font-semibold text-[#111827]">Reports</h1>
-        <p className="text-xs text-[#6b7280] mt-0.5">Financial summary &mdash; Asha Mahila SHG &mdash; as of 22 Aug 2026</p>
+        <p className="text-xs text-[#6b7280] mt-0.5">Financial summary &mdash; Maa Durga SHG &mdash; as of 22 Aug 2026</p>
       </div>
 
       {/* Summary stats */}

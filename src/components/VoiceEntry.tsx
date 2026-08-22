@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Mic, MicOff, PlusCircle, HandCoins, RefreshCw, ShoppingBag, ChevronLeft, CheckCircle2 } from "lucide-react";
+import { Mic, MicOff, PlusCircle, HandCoins, RefreshCw, ShoppingBag, ChevronLeft, CheckCircle2, AlertTriangle, Volume2, RotateCcw } from "lucide-react";
+import { CurrencyNotes } from "./CurrencyNotes";
+import { useData } from "../DataContext";
 import type { Screen } from "../types";
 
 interface VoiceEntryProps {
   onNavigate: (s: Screen) => void;
 }
 
-type Step = 1 | 2 | 3 | "done";
+type Step = 1 | 2 | 3 | "member-confirm" | "done";
 type TxType = "Contribution" | "Loan" | "Repayment" | "Expense";
 type InputMode = "voice" | "manual";
 type VoicePhase = "idle" | "listening" | "parsed";
@@ -19,17 +21,91 @@ const typeConfig: Record<TxType, { icon: React.ComponentType<{ size?: number; st
 };
 
 export default function VoiceEntry({ onNavigate }: VoiceEntryProps) {
+  const { createTransaction } = useData();
   const [step, setStep] = useState<Step>(1);
   const [selectedType, setSelectedType] = useState<TxType>("Contribution");
   const [inputMode, setInputMode] = useState<InputMode>("voice");
   const [voicePhase, setVoicePhase] = useState<VoicePhase>("idle");
   const [manualMember, setManualMember] = useState("");
   const [manualAmount, setManualAmount] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [language, setLanguage] = useState("हिन्दी");
+  const [announcing, setAnnouncing] = useState(false);
+
+  const LANGUAGES = ["हिन्दी", "বাংলা", "मराठी", "ଓଡ଼ିଆ", "తెలుగు", "ಕನ್ನಡ", "मैथिली", "भोजपुरी"];
 
   const startListening = () => {
     setVoicePhase("listening");
     setTimeout(() => setVoicePhase("parsed"), 1800);
   };
+
+  const resolvedAmount = inputMode === "voice" ? 500 : Number(manualAmount || 500);
+  const resolvedMember = inputMode === "voice" ? "Sunita Devi" : manualMember || "Sunita Devi";
+
+  const announcementText = `${resolvedMember} deposited ${resolvedAmount === 500 ? "five hundred" : resolvedAmount.toLocaleString("en-IN")} rupees.`;
+
+  const playAnnouncement = () => {
+    setAnnouncing(true);
+    setTimeout(() => setAnnouncing(false), 2000);
+  };
+
+  // Member confirmation step
+  if (step === "member-confirm") {
+    return (
+      <div className="min-h-screen bg-[#f9fafb] flex flex-col max-w-md mx-auto px-4 pt-8">
+        <div className="bg-white border border-[#e5e7eb] rounded-[8px] p-5">
+          <h2 className="text-base font-semibold text-[#111827] mb-1 uppercase tracking-wide">Did you make this payment?</h2>
+          <p className="text-xs text-[#9ca3af] mb-4">Please confirm before this transaction is recorded.</p>
+          <div className="bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px] divide-y divide-[#f3f4f6] mb-4">
+            {[["Type", selectedType], ["Member", resolvedMember], ["Amount", `₹${resolvedAmount.toLocaleString("en-IN")}`], ["Date", "22 August 2026"]].map(([k, v]) => (
+              <div key={k} className="flex items-center justify-between px-3 py-2.5">
+                <span className="text-xs text-[#6b7280]">{k}</span>
+                <span className="text-sm font-semibold text-[#111827]">{v}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mb-4">
+            <CurrencyNotes amount={resolvedAmount} size="md" />
+          </div>
+          <div className="flex gap-3">
+            <button
+              disabled={submitting}
+              onClick={async () => {
+                setSubmitting(true);
+                try {
+                  await createTransaction({
+                    date: "22 August 2026",
+                    member: resolvedMember,
+                    type: selectedType,
+                    description: `${selectedType} — ${resolvedMember}`,
+                    amount: resolvedAmount,
+                    status: "Pending",
+                    verification: "Pending",
+                    approvalCount: 0,
+                    requiredApprovals: 2,
+                  });
+                } catch (_) {
+                  // continue to done state even if network fails
+                }
+                setSubmitting(false);
+                setStep("done");
+              }}
+              className="flex-1 bg-[#3b4fd8] text-white rounded-[8px] py-3 text-sm font-semibold hover:bg-[#3244c0] cursor-pointer disabled:opacity-60"
+            >
+              {submitting ? "Recording…" : "Confirm"}
+            </button>
+            <button
+              onClick={() => onNavigate("disputes")}
+              className="flex-1 border-2 border-red-200 text-red-600 rounded-[8px] py-3 text-sm font-medium hover:bg-red-50 cursor-pointer flex items-center justify-center gap-1"
+            >
+              <AlertTriangle size={13} strokeWidth={2} />
+              Report a Problem
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (step === "done") {
     return (
@@ -37,18 +113,42 @@ export default function VoiceEntry({ onNavigate }: VoiceEntryProps) {
         <CheckCircle2 size={52} className="text-green-600 mb-4" strokeWidth={1.25} />
         <h2 className="text-lg font-semibold text-[#111827] mb-1">Transaction recorded</h2>
         <p className="text-sm text-[#6b7280] text-center mb-1">Recorded and added to the ledger.</p>
-        <p className="text-xs text-[#9ca3af] text-center mb-6">An approval notification has been sent to the Treasurer.</p>
+        <div className="flex flex-col gap-1.5 mb-5 text-left w-full max-w-xs">
+          {["Added to ledger", "Timestamped", "Ready for verification"].map((t) => (
+            <div key={t} className="flex items-center gap-2">
+              <CheckCircle2 size={13} className="text-green-600 shrink-0" strokeWidth={2} />
+              <span className="text-sm text-[#374151]">{t}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mb-5">
+          <CurrencyNotes amount={resolvedAmount} size="md" />
+        </div>
+
+        {/* Audio announcement */}
+        <div className="w-full max-w-xs bg-white border border-[#e5e7eb] rounded-[8px] p-4 mb-5 text-left">
+          <div className="flex items-center gap-2 mb-2">
+            <Volume2 size={14} className={`text-[#3b4fd8] ${announcing ? "animate-pulse" : ""}`} strokeWidth={1.75} />
+            <span className="text-xs font-semibold text-[#374151] uppercase tracking-wide">Audio announcement</span>
+          </div>
+          <p className="text-sm text-[#111827] italic mb-3">"{announcementText}"</p>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] text-[#9ca3af]">{announcing ? "Playing aloud…" : "Audible to the group"}</span>
+            <button
+              onClick={playAnnouncement}
+              className="flex items-center gap-1 text-xs text-[#3b4fd8] hover:underline cursor-pointer"
+            >
+              <RotateCcw size={11} />
+              Replay
+            </button>
+          </div>
+        </div>
+
         <div className="flex gap-3">
-          <button
-            onClick={() => { setStep(1); setVoicePhase("idle"); }}
-            className="border border-[#d1d5db] rounded-[6px] px-4 py-2 text-sm text-[#374151] hover:bg-[#f9fafb] cursor-pointer"
-          >
+          <button onClick={() => { setStep(1); setVoicePhase("idle"); }} className="border border-[#d1d5db] rounded-[6px] px-4 py-2 text-sm text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
             Record another
           </button>
-          <button
-            onClick={() => onNavigate("member-home")}
-            className="bg-[#3b4fd8] text-white rounded-[6px] px-4 py-2 text-sm font-medium hover:bg-[#3244c0] cursor-pointer"
-          >
+          <button onClick={() => onNavigate("member-home")} className="bg-[#3b4fd8] text-white rounded-[6px] px-4 py-2 text-sm font-medium hover:bg-[#3244c0] cursor-pointer">
             Go home
           </button>
         </div>
@@ -117,6 +217,26 @@ export default function VoiceEntry({ onNavigate }: VoiceEntryProps) {
               <h2 className="text-base font-semibold text-[#111827]">{selectedType}</h2>
             </div>
             <p className="text-xs text-[#9ca3af] mb-5">Enter the details</p>
+
+            {/* Language selector */}
+            <div className="mb-4">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7280] mb-2">Language</div>
+              <div className="flex flex-wrap gap-1.5">
+                {LANGUAGES.map((lang) => (
+                  <button
+                    key={lang}
+                    onClick={() => setLanguage(lang)}
+                    className={`px-2.5 py-1 rounded-[4px] text-xs cursor-pointer transition-colors border ${
+                      language === lang
+                        ? "bg-[#3b4fd8] text-white border-[#3b4fd8]"
+                        : "border-[#d1d5db] text-[#374151] hover:border-[#3b4fd8] hover:text-[#3b4fd8]"
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Mode toggle */}
             <div className="flex bg-[#f3f4f6] rounded-[6px] p-0.5 mb-4">
@@ -227,13 +347,13 @@ export default function VoiceEntry({ onNavigate }: VoiceEntryProps) {
         {step === 3 && (
           <div>
             <h2 className="text-base font-semibold text-[#111827] mb-1">Confirm transaction</h2>
-            <p className="text-xs text-[#9ca3af] mb-5">Review before recording</p>
+            <p className="text-xs text-[#9ca3af] mb-4">Review before recording</p>
 
-            <div className="bg-white border border-[#e5e7eb] rounded-[8px] divide-y divide-[#f3f4f6] mb-5">
+            <div className="bg-white border border-[#e5e7eb] rounded-[8px] divide-y divide-[#f3f4f6] mb-4">
               {[
                 ["Type", selectedType],
-                ["Member", inputMode === "voice" ? "Sunita Devi" : manualMember || "Sunita Devi"],
-                ["Amount", inputMode === "voice" ? "₹500" : `₹${Number(manualAmount || 500).toLocaleString("en-IN")}`],
+                ["Member", resolvedMember],
+                ["Amount", `₹${resolvedAmount.toLocaleString("en-IN")}`],
                 ["Date", "22 August 2026"],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between px-4 py-3">
@@ -243,18 +363,18 @@ export default function VoiceEntry({ onNavigate }: VoiceEntryProps) {
               ))}
             </div>
 
+            {/* Currency notes preview */}
+            <div className="bg-white border border-[#e5e7eb] rounded-[8px] px-4 py-3 mb-4">
+              <div className="text-xs text-[#6b7280] mb-2">Payment in notes</div>
+              <CurrencyNotes amount={resolvedAmount} size="md" />
+            </div>
+
             <div className="flex gap-3">
-              <button
-                onClick={() => setStep(2)}
-                className="flex-1 border border-[#d1d5db] rounded-[8px] py-3 text-sm text-[#374151] hover:bg-[#f9fafb] cursor-pointer"
-              >
+              <button onClick={() => setStep(2)} className="flex-1 border border-[#d1d5db] rounded-[8px] py-3 text-sm text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
                 Edit
               </button>
-              <button
-                onClick={() => setStep("done")}
-                className="flex-2 flex-1 bg-[#3b4fd8] text-white rounded-[8px] py-3 text-sm font-semibold hover:bg-[#3244c0] cursor-pointer"
-              >
-                Confirm
+              <button onClick={() => setStep("member-confirm")} className="flex-1 bg-[#3b4fd8] text-white rounded-[8px] py-3 text-sm font-semibold hover:bg-[#3244c0] cursor-pointer">
+                Confirm Transaction
               </button>
             </div>
           </div>

@@ -1,15 +1,35 @@
 import type { ReactNode } from "react";
 
-// Status badges
-type BadgeVariant = "verified" | "pending" | "failed" | "completed" | "rejected" | "review";
+// Status badges — full transaction + loan + meeting state model
+export type BadgeVariant =
+  | "verified"    // ✓ Ledger verified
+  | "completed"   // Transaction completed
+  | "pending"     // Waiting for action
+  | "review"      // Under review
+  | "failed"      // Hash / integrity failed
+  | "rejected"    // Rejected by approver
+  | "recorded"    // Saved to ledger, not yet verified
+  | "disputed"    // Member reported a problem
+  | "resolved"    // Dispute resolved
+  | "integrity"   // INTEGRITY_COMPROMISED — tamper detected
+  | "overdue"     // Loan overdue
+  | "blocked"     // Meeting/flow blocked
+  | "partial";    // Partially repaid
 
 const badgeStyles: Record<BadgeVariant, string> = {
-  verified: "bg-green-50 text-green-700 border border-green-200",
+  verified:  "bg-green-50 text-green-700 border border-green-200",
   completed: "bg-green-50 text-green-700 border border-green-200",
-  pending: "bg-amber-50 text-amber-700 border border-amber-200",
-  review: "bg-amber-50 text-amber-700 border border-amber-200",
-  failed: "bg-red-50 text-red-700 border border-red-200",
-  rejected: "bg-red-50 text-red-700 border border-red-200",
+  resolved:  "bg-green-50 text-green-700 border border-green-200",
+  pending:   "bg-amber-50 text-amber-700 border border-amber-200",
+  review:    "bg-amber-50 text-amber-700 border border-amber-200",
+  recorded:  "bg-[#f3f4f6] text-[#374151] border border-[#d1d5db]",
+  partial:   "bg-blue-50 text-blue-700 border border-blue-200",
+  failed:    "bg-red-50 text-red-700 border border-red-200",
+  rejected:  "bg-red-50 text-red-700 border border-red-200",
+  disputed:  "bg-red-50 text-red-700 border border-red-200",
+  integrity: "bg-red-700 text-white border border-red-800",
+  overdue:   "bg-orange-50 text-orange-700 border border-orange-200",
+  blocked:   "bg-red-50 text-red-800 border border-red-300",
 };
 
 export function Badge({ children, variant }: { children: ReactNode; variant: BadgeVariant }) {
@@ -23,12 +43,19 @@ export function Badge({ children, variant }: { children: ReactNode; variant: Bad
 // Status dot
 export function StatusDot({ variant }: { variant: BadgeVariant }) {
   const colors: Record<BadgeVariant, string> = {
-    verified: "bg-green-500",
+    verified:  "bg-green-500",
     completed: "bg-green-500",
-    pending: "bg-amber-500",
-    review: "bg-amber-500",
-    failed: "bg-red-500",
-    rejected: "bg-red-500",
+    resolved:  "bg-green-500",
+    pending:   "bg-amber-500",
+    review:    "bg-amber-500",
+    recorded:  "bg-[#9ca3af]",
+    partial:   "bg-blue-500",
+    failed:    "bg-red-500",
+    rejected:  "bg-red-500",
+    disputed:  "bg-red-500",
+    integrity: "bg-red-800",
+    overdue:   "bg-orange-500",
+    blocked:   "bg-red-600",
   };
   return <span className={`inline-block w-1.5 h-1.5 rounded-full ${colors[variant]} mr-1.5`} />;
 }
